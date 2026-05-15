@@ -20,7 +20,6 @@ extern "C" {
 #define UART_FLASH_CMD_INIT       0x03U      // 初始化帧命令（设置起始地址）
 #define UART_FLASH_ACK_SUCCESS    0x10U      // 操作成功应答
 #define UART_FLASH_ACK_FAIL       0x11U      // 操作失败应答
-#define UART_FLASH_SIZE_BYTES     0x800000UL // W25Q64总大小（8MB）
 #define UART_FLASH_RX_TIMEOUT_MS  5000U      // 等待帧起始字节超时时间
 #define UART_FLASH_BYTE_TIMEOUT_MS 3000U     // 接收单字节超时时间
 
@@ -38,7 +37,7 @@ extern "C" {
 #define UART_FLASH_FAIL_END_PARAM 0xEBU       // 结束帧参数错误
 #define UART_FLASH_FAIL_UNKNOWN_CMD 0xECU     // 收到未知命令
 
-void UartFlashLoader_Run(uint8_t *rx_buf, uint16_t rx_buf_len);
+void UartFlashLoader_Run(void);
 void UartFlashLoader_DisableRxIrqAndFlush(void);
 
 #ifdef __cplusplus

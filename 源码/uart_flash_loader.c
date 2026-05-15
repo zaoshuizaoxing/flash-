@@ -1,9 +1,10 @@
 #include "uart_flash_loader.h"
-#include "main.h"
 #include "w25qxx.h"
 
 static uint8_t uart_flash_fail_code = 0U;
 static uint16_t uart_flash_fail_detail = 0U;
+
+static uint8_t uart_flash_rx_buf[W25QXX_SECTOR_SIZE];
 
 /**
  * @brief  累加计算UART Flash烧录的校验和
@@ -72,10 +73,6 @@ void UartFlashLoader_DisableRxIrqAndFlush(void)
     // 清除所有中断标志
     UART0->ICLR = UART_ICLR_RXNEMPCLR | UART_ICLR_RFTHCLR | UART_ICLR_RFULCLR
                 | UART_ICLR_RTOCLR | UART_ICLR_RFOVFCLR | UART_ICLR_PERRCLR | UART_ICLR_FERRCLR;
-    
-    // 清零软件状态变量
-    data_stat = 0U;
-    start_flag = 0U;
 }
 
 /**
@@ -272,13 +269,15 @@ static uint32_t UartFlashLoadBe32(const uint8_t *data)
 /**
  * @brief  UART Flash烧录器主循环
  */
-void UartFlashLoader_Run(uint8_t *rx_buf, uint16_t rx_buf_len)
+void UartFlashLoader_Run(void)
 {
     uint8_t cmd = 0U;
     uint16_t payload_len = 0U;
     uint32_t current_addr = 0U;
     uint8_t inited = 0U;
     uint8_t frame_state;
+    uint8_t *rx_buf = uart_flash_rx_buf;
+    uint16_t rx_buf_len = (uint16_t)W25QXX_SECTOR_SIZE;
 
     UartFlashLoader_DisableRxIrqAndFlush();
 
@@ -302,7 +301,7 @@ void UartFlashLoader_Run(uint8_t *rx_buf, uint16_t rx_buf_len)
             // 检查地址合法性（扇区对齐、在Flash范围内）
             if ((payload_len == 4U)
                 && ((current_addr % W25QXX_SECTOR_SIZE) == 0U)
-                && (current_addr < UART_FLASH_SIZE_BYTES)) {
+                && (current_addr < W25QXX_FLASH_SIZE_BYTES)) {
                 inited = 1U;
                 UartFlashSendAckSuccess();
             } else {
@@ -314,7 +313,7 @@ void UartFlashLoader_Run(uint8_t *rx_buf, uint16_t rx_buf_len)
             // 数据命令：擦除扇区并写入数据
             if ((inited != 0U)
                 && (payload_len == W25QXX_SECTOR_SIZE)
-                && ((current_addr + W25QXX_SECTOR_SIZE) <= UART_FLASH_SIZE_BYTES)) {
+                && ((current_addr + W25QXX_SECTOR_SIZE) <= W25QXX_FLASH_SIZE_BYTES)) {
                 W25QXX_Erase_Sector(current_addr / W25QXX_SECTOR_SIZE); // 擦除扇区
                 W25QXX_Write_NoCheck(rx_buf, current_addr, W25QXX_SECTOR_SIZE); // 写入数据
                 current_addr += W25QXX_SECTOR_SIZE; // 更新地址

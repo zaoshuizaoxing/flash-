@@ -18,6 +18,7 @@
 /* W25QXX Sector/Page Size */
 #define W25QXX_SECTOR_SIZE     4096    /* 4KB per sector */
 #define W25QXX_PAGE_SIZE       256     /* 256 bytes per page */
+#define W25QXX_FLASH_SIZE_BYTES 0x800000UL /* W25Q64 total size: 8MB */
 
 /* Enable this only when W25QXX_Write() read-modify-write buffering is needed. */
 #ifndef W25QXX_ENABLE_CHECKED_WRITE

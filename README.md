@@ -1,0 +1,1 @@
+该image2lcd文件负责将图片转换成2进制文件，通过移植重构源码与flash_spi_tool中的python脚本通讯即可完成对外挂flash烧录数据，
